@@ -1,32 +1,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
+@import "tailwindcss";
 
-@tailwind base;
-
+@source "./";
 @custom-variant dark (&:is(.dark *));
-@tailwind components;
-@tailwind utilities;
-
-/* @import "tailwindcss";
-
-@theme {
-  --color-foreground: #171717;
-  --color-muted: #f3f4f6;
-  --color-muted-foreground: #737373;
-}
-
-html {
-  color-scheme: light dark;
-}
-
-* {
-  @apply border-gray-200 dark:border-gray-800;
-}
-
-body {
-  @apply bg-gray-50 text-gray-950 dark:bg-gray-900 dark:text-gray-200;
-} */
 
 @theme inline {
     --font-heading: var(--font-sans);
