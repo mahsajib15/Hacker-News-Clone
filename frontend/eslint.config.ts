@@ -27,13 +27,12 @@ export default [
   jsxA11y.flatConfigs.recommended,
   ...pluginRouter.configs["flat/recommended"],
   ...pluginQuery.configs["flat/recommended"],
-  ...tailwind.configs["flat/recommended"],
+  tailwind.configs.recommended,
   eslintConfigPrettier,
   {
     settings: {
       tailwindcss: {
-        config: "tailwind.config.js",
-        callees: ["cn", "cva"],
+        cssConfigPath: "./src/globals.css",
       },
     },
     rules: {

@@ -20,8 +20,8 @@ export function Header() {
   const [isOpen, setIsOpen] = useState(false);
   const { data: user } = useQuery(userQueryOptions());
   return (
-    <header className="sticky top-0 z-50 w-full border-border/40 bg-primary/95 backdrop-blur supports-[backdrop-filter]:bg-primary/90">
-      <div className="container mx-auto flex items-center justify-between p-4">
+    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-destructive/95 text-primary-foreground backdrop-blur supports-backdrop-filter:bg-destructive/90">
+      <div className="container mx-auto flex items-center justify-between gap-4 p-4">
         <div className="flex items-center space-x-4">
           <Link to="/" className="text-2xl font-bold">
             BetterNews
@@ -46,94 +46,110 @@ export function Header() {
             </Link>
           </nav>
         </div>
-        <div className="hidden items-center space-x-4 md:flex">
-          {user ? (
-            <>
-              <span>{user}</span>
-              <Button
-                asChild
-                size="sm"
-                variant="secondary"
-                className="bg-secondary-foreground text-primary-foreground hover:bg-secondary-foreground/70"
-              >
-                <a href="api/auth/logout">Log out</a>
-              </Button>
-            </>
-          ) : (
-            <Button
-              asChild
-              size="sm"
-              variant="secondary"
-              className="bg-secondary-foreground text-primary-foreground hover:bg-secondary-foreground/70"
-            >
-              <Link to="/login">Log in</Link>
-            </Button>
-          )}
-        </div>
-        <Sheet open={isOpen} onOpenChange={setIsOpen}>
-          <SheetTrigger asChild>
-            <Button variant="secondary" size="icon" className="md:hidden">
-              <MenuIcon className="size-6" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent className="mb-2">
-            <SheetHeader>
-              <SheetTitle>BetterNews</SheetTitle>
-              <SheetDescription className="sr-only">
-                Navigation
-              </SheetDescription>
-            </SheetHeader>
-            <nav className="flex flex-col space-y-4">
-              <Link
-                onClick={() => setIsOpen(false)}
-                className="hover:underline"
-                to={"/"}
-                search={{ sortBy: "recent", order: "desc" }}
-              >
-                new
-              </Link>
-              <Link
-                onClick={() => setIsOpen(false)}
-                className="hover:underline"
-                to={"/"}
-                search={{ sortBy: "points", order: "desc" }}
-              >
-                top
-              </Link>
-              <Link
-                onClick={() => setIsOpen(false)}
-                className="hover:underline"
-                to="/submit"
-              >
-                submit
-              </Link>
-              {user ? (
-                <>
-                  <span>user: {user}</span>
-                  <Button
-                    asChild
-                    size="sm"
-                    variant="secondary"
-                    className="bg-secondary-foreground text-primary-foreground hover:bg-secondary-foreground/70"
-                  >
-                    <a href="api/auth/logout">Log out</a>
-                  </Button>
-                </>
-              ) : (
+        <div className="ml-auto flex items-center gap-4">
+          <div className="hidden items-center gap-4 md:flex">
+            {user ? (
+              <>
+                <span>{user}</span>
                 <Button
-                  asChild
+                  nativeButton={false}
                   size="sm"
                   variant="secondary"
                   className="bg-secondary-foreground text-primary-foreground hover:bg-secondary-foreground/70"
+                  render={<a href="api/auth/logout" aria-label="Log out" />}
                 >
-                  <Link onClick={() => setIsOpen(false)} to="/login">
-                    Log in
-                  </Link>
+                  Log out
                 </Button>
-              )}
-            </nav>
-          </SheetContent>
-        </Sheet>
+              </>
+            ) : (
+              <Button
+                nativeButton={false}
+                size="sm"
+                variant="secondary"
+                className="bg-secondary-foreground text-primary-foreground hover:bg-secondary-foreground/70"
+                render={<Link to="/login" />}
+              >
+                Log in
+              </Button>
+            )}
+          </div>
+          <Sheet open={isOpen} onOpenChange={setIsOpen}>
+            <SheetTrigger
+              render={
+                <Button
+                  variant="secondary"
+                  size="icon"
+                  className="md:hidden"
+                  aria-label="Open navigation menu"
+                />
+              }
+            >
+              <MenuIcon className="size-6" />
+            </SheetTrigger>
+            <SheetContent className="mb-2">
+              <SheetHeader>
+                <SheetTitle>BetterNews</SheetTitle>
+                <SheetDescription className="sr-only">
+                  Navigation
+                </SheetDescription>
+              </SheetHeader>
+              <nav className="flex flex-col space-y-4">
+                <Link
+                  onClick={() => setIsOpen(false)}
+                  className="hover:underline"
+                  to={"/"}
+                  search={{ sortBy: "recent", order: "desc" }}
+                >
+                  new
+                </Link>
+                <Link
+                  onClick={() => setIsOpen(false)}
+                  className="hover:underline"
+                  to={"/"}
+                  search={{ sortBy: "points", order: "desc" }}
+                >
+                  top
+                </Link>
+                <Link
+                  onClick={() => setIsOpen(false)}
+                  className="hover:underline"
+                  to="/submit"
+                >
+                  submit
+                </Link>
+                {user ? (
+                  <>
+                    <span>user: {user}</span>
+                    <Button
+                      nativeButton={false}
+                      size="sm"
+                      variant="secondary"
+                      className="bg-secondary-foreground text-primary-foreground hover:bg-secondary-foreground/70"
+                      render={<a href="api/auth/logout" aria-label="Log out" />}
+                    >
+                      Log out
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    nativeButton={false}
+                    size="sm"
+                    variant="secondary"
+                    className="bg-secondary-foreground text-primary-foreground hover:bg-secondary-foreground/70"
+                    render={
+                      <Link
+                        onClick={() => setIsOpen(false)}
+                        to="/login"
+                      />
+                    }
+                  >
+                    Log in
+                  </Button>
+                )}
+              </nav>
+            </SheetContent>
+          </Sheet>
+        </div>
       </div>
     </header>
   );
