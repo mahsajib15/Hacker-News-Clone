@@ -1,39 +1,52 @@
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { and, asc, countDistinct, desc, eq, isNull, sql } from "drizzle-orm";
+
 import { db } from "@/adapter";
-import type { Context } from "@/context";
+import { type Context } from "@/context";
 import { userTable } from "@/db/schemas/auth";
 import { commentsTable } from "@/db/schemas/comments";
 import { postsTable } from "@/db/schemas/posts";
 import { commentUpvotesTable, postUpvotesTable } from "@/db/schemas/upvotes";
+import { loggedIn } from "@/middleware/loggedIn";
+import { zValidator } from "@hono/zod-validator";
+import { z } from "zod";
+
+import {
+  createCommentSchema,
+  createPostSchema,
+  paginationSchema,
+  type Comment,
+  type PaginatedResponse,
+  type Post,
+  type SuccessResponse,
+} from "@/shared/types";
 import { getISOFormatDateQuery } from "@/lib/utils";
-import { loggedIn } from "@/middleware/loggedin";
-import { createCommentSchema, createPostSchema, paginationSchema } from "@/shared/types";
-import type { Comment, PaginatedResponse, Post, SuccessResponse } from "@/shared/types";
-import { zValidator } from "@hono/zod-validator"
-import { and, asc, countDistinct, desc, eq, isNull, sql } from "drizzle-orm";
-import { Hono } from "hono";
-import { HTTPException } from "hono/http-exception";
-import z from "zod";
 
-
-export const postRouter = new Hono<Context>().post("/", loggedIn, zValidator("form", createPostSchema),
- async (c) => {
-    const {title, url, content } = c.req.valid("form");
+export const postRouter = new Hono<Context>()
+  .post("/", loggedIn, zValidator("form", createPostSchema), async (c) => {
+    const { title, url, content } = c.req.valid("form");
     const user = c.get("user")!;
-    const [post] = await db.insert(postsTable).values({
+    const [post] = await db
+      .insert(postsTable)
+      .values({
         title,
-        content, 
+        content,
         url,
-        userId: user.id
-    }).returning({ id: postsTable.id });
-    return c.json<SuccessResponse<{ postId: number }>>({
+        userId: user.id,
+      })
+      .returning({ id: postsTable.id });
+    return c.json<SuccessResponse<{ postId: number }>>(
+      {
         success: true,
-        message: "Post Created",
-        data: { postId: post.id }
-    }, 201)
- },
-).get("/", zValidator("query", paginationSchema), async(c) => {
+        message: "Post created",
+        data: { postId: post.id },
+      },
+      201,
+    );
+  })
+  .get("/", zValidator("query", paginationSchema), async (c) => {
     const { limit, page, sortBy, order, author, site } = c.req.valid("query");
-
     const user = c.get("user");
 
     const offset = (page - 1) * limit;
@@ -52,7 +65,7 @@ export const postRouter = new Hono<Context>().post("/", loggedIn, zValidator("fo
         ),
       );
 
-const postsQuery = db
+    const postsQuery = db
       .select({
         id: postsTable.id,
         title: postsTable.title,
@@ -80,7 +93,7 @@ const postsQuery = db
         ),
       );
 
-      if (user) {
+    if (user) {
       postsQuery.leftJoin(
         postUpvotesTable,
         and(
@@ -103,10 +116,9 @@ const postsQuery = db
         },
       },
       200,
-    )
-
-})
-.post(
+    );
+  })
+  .post(
     "/:id/upvote",
     loggedIn,
     zValidator("param", z.object({ id: z.coerce.number() })),
@@ -152,7 +164,6 @@ const postsQuery = db
         return updated.points;
       });
 
-
       return c.json<SuccessResponse<{ count: number; isUpvoted: boolean }>>(
         {
           success: true,
@@ -162,7 +173,6 @@ const postsQuery = db
         200,
       );
     },
-
   )
   .post(
     "/:id/comment",
