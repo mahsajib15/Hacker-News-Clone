@@ -135,6 +135,7 @@ export function CommentCard({
                   <span>reply</span>
                 </button>
               )}
+              {/* ---------------- */}
             </div>
             {isReplying && (
               <div className="mt-2">
