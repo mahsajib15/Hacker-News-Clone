@@ -1,12 +1,26 @@
 services:
-  db:
-    image: postgres:15.3-alpine
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
     environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: password
-      POSTGRES_DB: betternews_db
+      - PORT=3000
+      - DATABASE_URL=postgresql://user:password@db:5432/betternews_db
+    depends_on:
+      - db
+    networks:
+      - betternews-network
+    ports:
+      - "3000:3000"
+
+  db:
+    image: postgres:17
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=betternews_db
     volumes:
-      - db_data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql/data
     networks:
       - betternews-network
     ports:
@@ -17,4 +31,4 @@ networks:
     driver: bridge
 
 volumes:
-  db_data:
+  postgres-data:

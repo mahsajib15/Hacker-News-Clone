@@ -1,11 +1,15 @@
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 
 import { type ErrorResponse } from "@/shared/types";
-import { cors } from "hono/cors";
-import { lucia } from "./lucia";
+
 import type { Context } from "./context";
+import { lucia } from "./lucia";
 import { authRouter } from "./routes/auth";
+import { commentsRouter } from "./routes/comments";
+import { postRouter } from "./routes/posts";
+import { serveStatic } from "hono/bun";
 
 const app = new Hono<Context>();
 
@@ -34,11 +38,11 @@ app.use("*", cors(), async (c, next) => {
 });
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const routes = app.basePath("/api").route("/auth", authRouter);
-
-app.get("/", (c) => {
-  return c.text("Hello Hono!");
-});
+const routes = app
+  .basePath("/api")
+  .route("/auth", authRouter)
+  .route("/posts", postRouter)
+  .route("/comments", commentsRouter);
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) {
@@ -70,6 +74,15 @@ app.onError((err, c) => {
   );
 });
 
-export default app;
+app.get("*", serveStatic({ root: "./frontend/dist" }));
+app.get("*", serveStatic({ path: "./frontend/dist/index.html" }));
 
+const port = Number(process.env["PORT"] ?? 3000);
+export default {
+  port,
+  hostname: "0.0.0.0",
+  fetch: app.fetch,
+};
+
+console.log("Server Running on port", port);
 export type ApiRoutes = typeof routes;
